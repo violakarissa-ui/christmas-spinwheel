@@ -60,7 +60,7 @@ function updateWheelSize() {
     0,
     Math.min(
       availableWidth - 16,
-      availableHeight - 16,
+      availableHeight - 110,
       750
     )
   )
