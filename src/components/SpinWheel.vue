@@ -25,6 +25,7 @@ const currentName = ref('')
 
 let shuffleTimer = null
 let winnerTimer = null
+let popupTimer = null
 
 const SPIN_DURATION = 5000
 
@@ -246,48 +247,41 @@ function spin() {
     return
   }
 
-  // Snapshot all participants
-
   const names = [...props.participants]
 
-  // Select winner from ALL participants
-
-  const winnerIndex =
-    randomIndex(names.length)
-
-  const winnerName =
-    names[winnerIndex]
+  const winnerIndex = randomIndex(names.length)
+  const winnerName = names[winnerIndex]
 
   isSpinning.value = true
 
   emit('spinning', true)
 
-  // Start live name animation
-
   startNameShuffle(names)
-
-  // Rotate decorative wheel
 
   const extraRotation =
     2160 + Math.random() * 360
 
   rotation.value += extraRotation
 
-  // Finish spin
-
+  // Wheel berhenti setelah 5 detik
   winnerTimer = setTimeout(() => {
     clearTimeout(shuffleTimer)
 
+    // Tampilkan nama pemenang
     currentName.value = winnerName
 
-    isSpinning.value = false
+    // Tunggu 2 detik sebelum popup
+    popupTimer = setTimeout(() => {
+      isSpinning.value = false
 
-    emit('spinning', false)
+      emit('spinning', false)
 
-    emit('winner', {
-      name: winnerName,
-      index: winnerIndex,
-    })
+      emit('winner', {
+        name: winnerName,
+        index: winnerIndex,
+      })
+
+    }, 2000)
 
   }, SPIN_DURATION)
 }
@@ -313,6 +307,7 @@ watch(
 onBeforeUnmount(() => {
   clearTimeout(shuffleTimer)
   clearTimeout(winnerTimer)
+  clearTimeout(popupTimer)
 })
 
 defineExpose({
