@@ -1,4 +1,3 @@
-
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
@@ -61,7 +60,10 @@ onMounted(() => {
 function saveData() {
   localStorage.setItem('participants', JSON.stringify(participants.value))
   localStorage.setItem('winners', JSON.stringify(winners.value))
-  localStorage.setItem('removedParticipants', JSON.stringify(removedParticipants.value))
+  localStorage.setItem(
+    'removedParticipants',
+    JSON.stringify(removedParticipants.value)
+  )
 }
 
 function goBack() {
@@ -72,10 +74,12 @@ function goBack() {
 function openDraw() {
   if (drawing.value || participants.value.length === 0) return
 
+  const count = Number(winnerCount.value)
+
   if (
-    !Number.isInteger(winnerCount.value) ||
-    winnerCount.value < 1 ||
-    winnerCount.value > participants.value.length
+    !Number.isInteger(count) ||
+    count < 1 ||
+    count > participants.value.length
   ) {
     alert(`Choose between 1 and ${participants.value.length} winners.`)
     return
@@ -90,9 +94,25 @@ function openDraw() {
 async function startDraw() {
   if (drawing.value || participants.value.length === 0) return
 
-  const count = Math.min(winnerCount.value, participants.value.length)
+  const count = Number(winnerCount.value)
 
-  // Shuffle all participant indexes, so no one can win twice in one draw.
+  if (
+    !Number.isInteger(count) ||
+    count < 1 ||
+    count > participants.value.length
+  ) {
+    alert(`Choose between 1 and ${participants.value.length} winners.`)
+    return
+  }
+
+  // Prevent duplicate draw execution.
+  cancelled = false
+  drawing.value = true
+  showResults.value = false
+  selectedWinners.value = []
+  activeIndex.value = -1
+
+  // Shuffle participant indexes.
   const pool = participants.value.map((_, index) => index)
 
   for (let i = pool.length - 1; i > 0; i--) {
@@ -100,15 +120,11 @@ async function startDraw() {
     ;[pool[i], pool[j]] = [pool[j], pool[i]]
   }
 
+  // Exactly the requested number of winners.
   const finalIndexes = pool.slice(0, count)
 
-  cancelled = false
-  drawing.value = true
-  showResults.value = false
-  selectedWinners.value = []
-
-  // Animate one winner at a time.
-  for (let round = 0; round < finalIndexes.length; round++) {
+  // Exactly one animation cycle per winner.
+  for (let round = 0; round < count; round++) {
     const finalIndex = finalIndexes[round]
 
     for (let step = 0; step < 22; step++) {
@@ -118,7 +134,6 @@ async function startDraw() {
         Math.random() * participants.value.length
       )
 
-      // Follow the highlighted name inside the fullscreen wall.
       const element = document.getElementById(
         `draw-name-${activeIndex.value}`
       )
@@ -134,6 +149,7 @@ async function startDraw() {
 
     if (cancelled) return
 
+    // Lock in this winner.
     activeIndex.value = finalIndex
 
     selectedWinners.value.push({
@@ -141,14 +157,18 @@ async function startDraw() {
       name: participants.value[finalIndex]
     })
 
-    await delay(650)
+    // Pause only between winners, never after the final winner.
+    if (round < count - 1) {
+      await delay(650)
+    }
   }
 
   if (cancelled) return
 
+  // Stop the drawing state immediately after the final winner.
   drawing.value = false
 
-  // Brief pause before announcing all winners together.
+  // Brief pause before displaying the final results.
   await delay(1200)
 
   if (cancelled) return
@@ -165,21 +185,24 @@ async function startDraw() {
 }
 
 function finishDraw(removeWinners) {
-  if (selectedWinners.value.length === 0) return
+  if (drawing.value || selectedWinners.value.length === 0) return
 
-  const selectedIndexes = selectedWinners.value.map(item => item.index)
+  const selected = [...selectedWinners.value]
 
-  // Add every winner to history.
-  selectedWinners.value.forEach(item => {
+  // Add winners to history.
+  selected.forEach(item => {
     winners.value.push(item.name)
   })
 
   if (removeWinners) {
-    // Remove from highest index to lowest to preserve indexes.
-    const sortedIndexes = [...selectedIndexes].sort((a, b) => b - a)
+    // Remove indexes from highest to lowest.
+    const sortedIndexes = selected
+      .map(item => item.index)
+      .sort((a, b) => b - a)
 
     sortedIndexes.forEach(index => {
       const removed = participants.value.splice(index, 1)[0]
+
       if (removed !== undefined) {
         removedParticipants.value.push(removed)
       }
@@ -263,20 +286,20 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="wall-grid-container welcome-panel">
-  <Sparkles :size="48" class="text-champagne" />
+          <Sparkles :size="48" class="text-champagne" />
 
-  <h2 class="font-cinzel text-champagne text-2xl">
-    READY FOR THE CELEBRATION?
-  </h2>
+          <h2 class="font-cinzel text-champagne text-2xl">
+            READY FOR THE CELEBRATION?
+          </h2>
 
-  <p class="text-ivory/60 text-sm">
-    {{ totalParticipants }} participants are ready for the lucky draw.
-  </p>
+          <p class="text-ivory/60 text-sm">
+            {{ totalParticipants }} participants are ready for the lucky draw.
+          </p>
 
-  <p class="text-gold text-xs tracking-widest mt-3">
-    LET THE CHRISTMAS SURPRISE BEGIN!
-  </p>
-</div>
+          <p class="text-gold text-xs tracking-widest mt-3">
+            LET THE CHRISTMAS SURPRISE BEGIN!
+          </p>
+        </div>
 
         <div class="draw-controls">
           <label for="winnerCount">WINNERS PER DRAW</label>
@@ -409,8 +432,14 @@ onBeforeUnmount(() => {
 
           <div class="draw-bottom">
             <p v-if="drawing" class="draw-progress">
-              WINNER {{ selectedWinners.length + 1 }} OF {{ winnerCount }}
+              <template v-if="selectedWinners.length >= Number(winnerCount)">
+                ALL WINNERS SELECTED
+              </template>
+              <template v-else>
+                WINNER {{ selectedWinners.length + 1 }} OF {{ Number(winnerCount) }}
+              </template>
             </p>
+
             <p v-else class="draw-progress">
               {{ winnerCount }} WINNER{{ winnerCount > 1 ? 'S' : '' }} WILL BE SELECTED
             </p>
@@ -1115,3 +1144,12 @@ onBeforeUnmount(() => {
   }
 }
 </style>
+
+
+
+
+
+
+
+
+kasih codingan full
