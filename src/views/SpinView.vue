@@ -269,7 +269,7 @@ onBeforeUnmount(() => {
                 PARTICIPANT NAME WALL
               </h1>
               <p class="text-[10px] text-ivory/50">
-                Unified Christmas Celebration 2026
+                UIBADAH NATAL HOKKIAN-MANDARIN
               </p>
             </div>
           </div>
@@ -374,10 +374,10 @@ onBeforeUnmount(() => {
 
     <footer class="wall-footer">
       <p class="font-cinzel text-[10px] tracking-widest text-gold">
-        12 DECEMBER 2026
+        13 DECEMBER 2026
       </p>
       <p class="text-[10px] text-ivory/40 mt-1">
-        Unified Christmas Celebration
+        IBADAH NATAL HOKKIAN-MANDARIN
       </p>
     </footer>
 
@@ -387,7 +387,7 @@ onBeforeUnmount(() => {
         <div class="draw-topbar">
           <div>
             <p class="font-cinzel text-champagne text-lg md:text-2xl">
-              UNIFIED CHRISTMAS CELEBRATION
+              IBADAH NATAL HOKKIAN-MANDARIN
             </p>
             <p class="text-ivory/50 text-xs">
               {{ participants.length }} PARTICIPANTS
@@ -1144,12 +1144,3 @@ onBeforeUnmount(() => {
   }
 }
 </style>
-
-
-
-
-
-
-
-
-kasih codingan full

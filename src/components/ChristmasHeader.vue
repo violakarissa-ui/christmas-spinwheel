@@ -19,16 +19,6 @@ defineProps({
       :class="compact ? 'mb-1' : 'mb-3'"
     >
 
-      <!-- Youth Pentecost -->
-      <img
-        src="/logo-youth-pentecost.png"
-        alt="Youth Pentecost"
-        class="object-contain"
-        :class="compact
-          ? 'w-11 h-11'
-          : 'w-14 h-14 md:w-16 md:h-16'"
-      />
-
       <!-- Gihon -->
       <img
         src="/logo-gihon.jpeg"
@@ -39,15 +29,6 @@ defineProps({
           : 'w-16 h-16 md:w-20 md:h-20'"
       />
 
-      <!-- Junior Church -->
-      <img
-        src="/logo-junior-church.jpeg"
-        alt="Junior Church"
-        class="object-contain"
-        :class="compact
-          ? 'w-11 h-11'
-          : 'w-14 h-14 md:w-16 md:h-16'"
-      />
 
     </div>
 
@@ -56,7 +37,7 @@ defineProps({
       class="font-cinzel text-[10px] md:text-xs
       tracking-[3px] text-ivory"
     >
-      UNIFIED CHRISTMAS CELEBRATION
+      IBADAH NATAL HOKKIAN-MANDARIN
     </p>
 
     <!-- CHRISTMAS THEME -->
@@ -66,9 +47,12 @@ defineProps({
         ? 'text-xl md:text-3xl'
         : 'text-3xl md:text-5xl'"
     >
-      <span class="gold-text">Shine</span> His Light,
+      <span class="gold-text">Terang</span> di,
       <br v-if="!compact" />
-      <span class="gold-text">Share</span> His Love
+      <span class="gold-text">Tengah</span> Kegelapan
+      <br v-if="!compact" />
+      <span class="gold-text">( 黑暗中的光明 )</span>
+      
     </h1>
 
     <!-- SPINWHEEL TITLE -->

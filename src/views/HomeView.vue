@@ -103,11 +103,11 @@ function clearNames() {
 
     <footer class="text-center mt-3 shrink-0">
       <p class="font-cinzel text-[10px] tracking-widest text-gold">
-        12 DECEMBER 2026
+      13 DECEMBER 2026
       </p>
 
       <p class="text-[10px] text-ivory/40 mt-1">
-        Unified Christmas Celebration
+        IBADAH NATAL HOKKIAN-MANDARIN
       </p>
     </footer>
   </main>
