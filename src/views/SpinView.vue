@@ -44,9 +44,11 @@ onMounted(() => {
     participants.value = JSON.parse(
       localStorage.getItem('participants') || '[]'
     )
+
     winners.value = JSON.parse(
       localStorage.getItem('winners') || '[]'
     )
+
     removedParticipants.value = JSON.parse(
       localStorage.getItem('removedParticipants') || '[]'
     )
@@ -58,8 +60,16 @@ onMounted(() => {
 })
 
 function saveData() {
-  localStorage.setItem('participants', JSON.stringify(participants.value))
-  localStorage.setItem('winners', JSON.stringify(winners.value))
+  localStorage.setItem(
+    'participants',
+    JSON.stringify(participants.value)
+  )
+
+  localStorage.setItem(
+    'winners',
+    JSON.stringify(winners.value)
+  )
+
   localStorage.setItem(
     'removedParticipants',
     JSON.stringify(removedParticipants.value)
@@ -105,14 +115,12 @@ async function startDraw() {
     return
   }
 
-  // Prevent duplicate draw execution.
   cancelled = false
   drawing.value = true
   showResults.value = false
   selectedWinners.value = []
   activeIndex.value = -1
 
-  // Shuffle participant indexes.
   const pool = participants.value.map((_, index) => index)
 
   for (let i = pool.length - 1; i > 0; i--) {
@@ -120,10 +128,8 @@ async function startDraw() {
     ;[pool[i], pool[j]] = [pool[j], pool[i]]
   }
 
-  // Exactly the requested number of winners.
   const finalIndexes = pool.slice(0, count)
 
-  // Exactly one animation cycle per winner.
   for (let round = 0; round < count; round++) {
     const finalIndex = finalIndexes[round]
 
@@ -149,7 +155,6 @@ async function startDraw() {
 
     if (cancelled) return
 
-    // Lock in this winner.
     activeIndex.value = finalIndex
 
     selectedWinners.value.push({
@@ -157,7 +162,6 @@ async function startDraw() {
       name: participants.value[finalIndex]
     })
 
-    // Pause only between winners, never after the final winner.
     if (round < count - 1) {
       await delay(650)
     }
@@ -165,37 +169,46 @@ async function startDraw() {
 
   if (cancelled) return
 
-  // Stop the drawing state immediately after the final winner.
   drawing.value = false
 
-  // Brief pause before displaying the final results.
   await delay(1200)
 
   if (cancelled) return
 
   showResults.value = true
 
+  // CONFETTI TEMA NATAL HOKKIAN-MANDARIN
+
   confetti({
     particleCount: 250,
     spread: 150,
     origin: { y: 0.55 },
-    colors: ['#D4A64E', '#FFD78A', '#FFF5DF', '#102A40'],
+    colors: [
+      '#FFC52E',
+      '#FFE49A',
+      '#B90E19',
+      '#FF2638',
+      '#14552E',
+      '#FFF8E9',
+      '#1548A8'
+    ],
     zIndex: 200
   })
 }
 
 function finishDraw(removeWinners) {
-  if (drawing.value || selectedWinners.value.length === 0) return
+  if (
+    drawing.value ||
+    selectedWinners.value.length === 0
+  ) return
 
   const selected = [...selectedWinners.value]
 
-  // Add winners to history.
   selected.forEach(item => {
     winners.value.push(item.name)
   })
 
   if (removeWinners) {
-    // Remove indexes from highest to lowest.
     const sortedIndexes = selected
       .map(item => item.index)
       .sort((a, b) => b - a)
@@ -230,7 +243,9 @@ function closeDraw() {
 function resetWall() {
   if (drawing.value || drawOpen.value) return
 
-  if (!confirm('Restore removed participants and clear winner history?')) {
+  if (!confirm(
+    'Restore removed participants and clear winner history?'
+  )) {
     return
   }
 

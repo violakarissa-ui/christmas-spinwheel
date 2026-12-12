@@ -10,7 +10,7 @@ import StarEffect from './components/StarEffect.vue'
 
   <!-- Watermark -->
   <div class="watermark">
-    Developed by karissa
+    Developed by Karissa
   </div>
 </template>
 
